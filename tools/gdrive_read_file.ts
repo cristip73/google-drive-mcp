@@ -29,11 +29,12 @@ export async function readFile(
   args: GDriveReadFileInput,
 ): Promise<InternalToolResponse> {
   const result = await readGoogleDriveFile(args.fileId);
+  const fileContent = result.contents.text || result.contents.blob || "(File is empty)";
   return {
     content: [
       {
         type: "text",
-        text: `Contents of ${result.name}:\n\n${result.contents.text || result.contents.blob}`,
+        text: `Contents of ${result.name}:\n\n${fileContent}`,
       },
     ],
     isError: false,

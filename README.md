@@ -1,103 +1,172 @@
-# Google Drive server
+# Google Drive MCP Server
 
-This MCP server integrates with Google Drive to allow listing, reading, and searching files, as well as the ability to read and write to Google Sheets.
+MCP server for Google Drive, Docs, and Sheets with full editing capabilities.
 
-This project includes code originally developed by Anthropic, PBC, licensed under the MIT License from [this repo](https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive).
+This project is based on code originally developed by Anthropic, PBC ([source](https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive)) and isaacphi ([mcp-gdrive](https://github.com/isaacphi/mcp-gdrive)), licensed under the MIT License.
 
-## Components
+## Features
 
-### Tools
+- **Google Drive**: Search and read files
+- **Google Docs**: Create, read, edit, and format documents
+- **Google Sheets**: Read and update spreadsheets
 
-- **gdrive_search**
+## Tools
 
-  - **Description**: Search for files in Google Drive.
-  - **Input**:
-    - `query` (string): Search query.
-    - `pageToken` (string, optional): Token for the next page of results.
-    - `pageSize` (number, optional): Number of results per page (max 100).
-  - **Output**: Returns file names and MIME types of matching files.
+### Google Drive
 
-- **gdrive_read_file**
+| Tool | Description |
+|------|-------------|
+| `gdrive_search` | Search for files in Google Drive |
+| `gdrive_read_file` | Read contents of any file |
 
-  - **Description**: Read contents of a file from Google Drive.
-  - **Input**:
-    - `fileId` (string): ID of the file to read.
-  - **Output**: Returns the contents of the specified file.
+### Google Sheets
 
-- **gsheets_read**
+| Tool | Description |
+|------|-------------|
+| `gsheets_read` | Read data from a spreadsheet |
+| `gsheets_update_cell` | Update a cell value |
 
-  - **Description**: Read data from a Google Spreadsheet with flexible options for ranges and formatting.
-  - **Input**:
-    - `spreadsheetId` (string): The ID of the spreadsheet to read.
-    - `ranges` (array of strings, optional): Optional array of A1 notation ranges (e.g., `['Sheet1!A1:B10']`). If not provided, reads the entire sheet.
-    - `sheetId` (number, optional): Specific sheet ID to read. If not provided with ranges, reads the first sheet.
-  - **Output**: Returns the specified data from the spreadsheet.
+### Google Docs
 
-- **gsheets_update_cell**
-  - **Description**: Update a cell value in a Google Spreadsheet.
-  - **Input**:
-    - `fileId` (string): ID of the spreadsheet.
-    - `range` (string): Cell range in A1 notation (e.g., `'Sheet1!A1'`).
-    - `value` (string): New cell value.
-  - **Output**: Confirms the updated value in the specified cell.
+| Tool | Description |
+|------|-------------|
+| `gdocs_read` | Read document content as markdown or JSON |
+| `gdocs_create` | Create a new document |
+| `gdocs_append` | Append text to end of document |
+| `gdocs_insert` | Insert text at specific position |
+| `gdocs_replace` | Find and replace text |
+| `gdocs_format` | Apply formatting (bold, italic, colors, etc.) |
 
-### Resources
+## Tool Details
 
-The server provides access to Google Drive files:
+### gdrive_search
+Search for files in Google Drive.
+- `query` (string): Search query
+- `pageToken` (string, optional): Token for pagination
+- `pageSize` (number, optional): Results per page (max 100)
 
-- **Files** (`gdrive:///<file_id>`)
-  - Supports all file types
-  - Google Workspace files are automatically exported:
-    - Docs → Markdown
-    - Sheets → CSV
-    - Presentations → Plain text
-    - Drawings → PNG
-  - Other files are provided in their native format
+### gdrive_read_file
+Read contents of a file from Google Drive.
+- `fileId` (string): ID of the file to read
 
-## Getting started
+### gsheets_read
+Read data from a Google Spreadsheet.
+- `spreadsheetId` (string): The spreadsheet ID
+- `ranges` (string[], optional): A1 notation ranges (e.g., `['Sheet1!A1:B10']`)
+- `sheetId` (number, optional): Specific sheet ID
 
-1. [Create a new Google Cloud project](https://console.cloud.google.com/projectcreate)
-2. [Enable the Google Drive API](https://console.cloud.google.com/workspace-api/products)
-3. [Configure an OAuth consent screen](https://console.cloud.google.com/apis/credentials/consent) ("internal" is fine for testing)
-4. Add OAuth scopes `https://www.googleapis.com/auth/drive.readonly`, `https://www.googleapis.com/auth/spreadsheets`
-5. In order to allow interaction with sheets and docs you will also need to enable the [Google Sheets API](https://console.cloud.google.com/apis/api/sheets.googleapis.com/) and [Google Docs API](https://console.cloud.google.com/marketplace/product/google/docs.googleapis.com) in your workspaces Enabled API and Services section.
-6. [Create an OAuth Client ID](https://console.cloud.google.com/apis/credentials/oauthclient) for application type "Desktop App"
-7. Download the JSON file of your client's OAuth keys
-8. Rename the key file to `gcp-oauth.keys.json` and place into the path you specify with `GDRIVE_CREDS_DIR` (i.e. `/Users/username/.config/mcp-gdrive`)
-9. Note your OAuth Client ID and Client Secret. They must be provided as environment variables along with your configuration directory.
-10. You will also need to setup a .env file within the project with the following fields. You can find the Client ID and Client Secret in the Credentials section of the Google Cloud Console.
+### gsheets_update_cell
+Update a cell value in a Google Spreadsheet.
+- `fileId` (string): Spreadsheet ID
+- `range` (string): Cell in A1 notation (e.g., `'Sheet1!A1'`)
+- `value` (string): New cell value
 
-```
+### gdocs_read
+Read contents of a Google Doc.
+- `documentId` (string): Google Doc ID
+- `format` (string, optional): `'markdown'` (default) or `'json'`
+
+### gdocs_create
+Create a new Google Doc.
+- `title` (string): Document title
+- `content` (string, optional): Initial text content
+- `folderId` (string, optional): Parent folder ID
+
+### gdocs_append
+Append text to the end of a document.
+- `documentId` (string): Google Doc ID
+- `text` (string): Text to append
+
+### gdocs_insert
+Insert text at a specific position.
+- `documentId` (string): Google Doc ID
+- `text` (string): Text to insert
+- `index` (number): Position (1-based index)
+
+### gdocs_replace
+Find and replace text in a document.
+- `documentId` (string): Google Doc ID
+- `find` (string): Text to find
+- `replace` (string): Replacement text
+- `matchCase` (boolean, optional): Case-sensitive (default: true)
+
+### gdocs_format
+Apply text formatting to a range.
+- `documentId` (string): Google Doc ID
+- `startIndex` (number): Start position (1-based)
+- `endIndex` (number): End position (exclusive)
+- `bold` (boolean, optional): Apply bold
+- `italic` (boolean, optional): Apply italic
+- `underline` (boolean, optional): Apply underline
+- `strikethrough` (boolean, optional): Apply strikethrough
+- `fontSize` (number, optional): Font size in points
+- `foregroundColor` (string, optional): Hex color (e.g., `'#FF0000'`)
+
+## Resources
+
+Files are accessible via `gdrive:///<file_id>` URIs:
+- Google Docs → Markdown
+- Sheets → CSV
+- Presentations → Plain text
+- Drawings → PNG
+- Other files → Native format
+
+## Setup
+
+### 1. Google Cloud Console
+
+1. [Create a Google Cloud project](https://console.cloud.google.com/projectcreate)
+2. Enable these APIs:
+   - [Google Drive API](https://console.cloud.google.com/apis/api/drive.googleapis.com)
+   - [Google Sheets API](https://console.cloud.google.com/apis/api/sheets.googleapis.com)
+   - [Google Docs API](https://console.cloud.google.com/apis/api/docs.googleapis.com)
+3. [Configure OAuth consent screen](https://console.cloud.google.com/apis/credentials/consent)
+4. Add scopes:
+   - `https://www.googleapis.com/auth/drive.readonly`
+   - `https://www.googleapis.com/auth/spreadsheets`
+   - `https://www.googleapis.com/auth/documents`
+5. [Create OAuth Client ID](https://console.cloud.google.com/apis/credentials/oauthclient) (Desktop App)
+6. Download credentials JSON
+
+### 2. Local Setup
+
+```bash
+# Clone and install
+git clone <repo-url>
+cd google-drive-mcp
+npm install
+
+# Configure credentials
+cp gcp-oauth.keys.json.example gcp-oauth.keys.json
+# Edit with your OAuth credentials
+
+# Create .env file
+cat > .env << EOF
 GDRIVE_CREDS_DIR=/path/to/config/directory
-CLIENT_ID=<CLIENT_ID>
-CLIENT_SECRET=<CLIENT_SECRET>
+CLIENT_ID=<your-client-id>
+CLIENT_SECRET=<your-client-secret>
+EOF
+
+# Build
+npm run build
+
+# Authenticate (first time)
+node ./dist/index.js
 ```
 
-Make sure to build the server with either `npm run build` or `npm run watch`.
+### 3. Claude Desktop Configuration
 
-### Authentication
-
-Next you will need to run `node ./dist/index.js` to trigger the authentication step
-
-You will be prompted to authenticate with your browser. You must authenticate with an account in the same organization as your Google Cloud project.
-
-Your OAuth token is saved in the directory specified by the `GDRIVE_CREDS_DIR` environment variable.
-
-![Authentication Prompt](https://i.imgur.com/TbyV6Yq.png)
-
-### Usage with Desktop App
-
-To integrate this server with the desktop app, add the following to your app's server configuration:
+Add to your Claude Desktop config:
 
 ```json
 {
   "mcpServers": {
     "gdrive": {
-      "command": "npx",
-      "args": ["-y", "@isaacphi/mcp-gdrive"],
+      "command": "node",
+      "args": ["/path/to/google-drive-mcp/dist/index.js"],
       "env": {
-        "CLIENT_ID": "<CLIENT_ID>",
-        "CLIENT_SECRET": "<CLIENT_SECRET>",
+        "CLIENT_ID": "<your-client-id>",
+        "CLIENT_SECRET": "<your-client-secret>",
         "GDRIVE_CREDS_DIR": "/path/to/config/directory"
       }
     }
@@ -107,4 +176,4 @@ To integrate this server with the desktop app, add the following to your app's s
 
 ## License
 
-This MCP server is licensed under the MIT License. This means you are free to use, modify, and distribute the software, subject to the terms and conditions of the MIT License. For more details, please see the LICENSE file in the project repository.
+MIT License - see LICENSE file for details.

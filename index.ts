@@ -21,8 +21,8 @@ const drive = google.drive("v3");
 
 const server = new Server(
   {
-    name: "example-servers/gdrive",
-    version: "0.1.0",
+    name: "google-drive-mcp",
+    version: "1.0.0",
   },
   {
     capabilities: {

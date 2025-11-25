@@ -1,3 +1,9 @@
 .env
-/dist
-/node_modules
+.env.*
+dist/
+node_modules/
+*.log
+.DS_Store
+.gdrive-server-credentials.json
+gcp-oauth.keys.json
+_gpt5_docs/

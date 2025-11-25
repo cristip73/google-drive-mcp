@@ -4,8 +4,9 @@ import fs from "fs";
 import path from "path";
 
 export const SCOPES = [
-  "https://www.googleapis.com/auth/drive.readonly",
+  "https://www.googleapis.com/auth/drive.file",  // Access to files created/opened by app
   "https://www.googleapis.com/auth/spreadsheets",
+  "https://www.googleapis.com/auth/documents",  // Google Docs read/write
 ];
 
 // Get credentials directory from environment variable or use default
@@ -33,7 +34,7 @@ const credentialsPath = path.join(CREDS_DIR, ".gdrive-server-credentials.json");
 async function authenticateWithTimeout(
   keyfilePath: string,
   SCOPES: string[],
-  timeoutMs = 30000,
+  timeoutMs = 120000,  // 2 minutes timeout
 ): Promise<any | null> {
   const timeoutPromise = new Promise((_, reject) =>
     setTimeout(() => reject(new Error("Authentication timed out")), timeoutMs),
